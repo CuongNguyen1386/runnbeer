@@ -143,7 +143,21 @@
     function csvRows(text){
       const lines=text.trim().split(/\r?\n/);return lines.slice(1).map(line=>{const out=[];let cur="",q=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'){if(q&&line[i+1]==='"'){cur+='"';i++;}else q=!q;}else if(c===','&&!q){out.push(cur);cur="";}else cur+=c;}out.push(cur);return out;});
     }
-    const num=v=>Number(String(v??'').trim().replace(/\./g,'').replace(',','.'))||0;
+    const num=v=>{
+      let s=String(v??'').trim().replace(/\s/g,'').replace(/[^0-9,.-]/g,'');
+      if(!s)return 0;
+      const comma=s.lastIndexOf(','),dot=s.lastIndexOf('.');
+      if(comma>=0&&dot>=0){
+        s=comma>dot?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');
+      }else if(comma>=0){
+        const p=s.split(',');
+        s=(p.length===2&&p[1].length<=3)?p[0]+'.'+p[1]:s.replace(/,/g,'');
+      }else if(dot>=0){
+        const p=s.split('.');
+        if(!(p.length===2&&p[1].length<=3))s=s.replace(/\./g,'');
+      }
+      return Number(s)||0;
+    };
     const esc=s=>String(s??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
     const key=s=>String(s??'').trim().toLocaleLowerCase('vi-VN').replace(/\s+/g,' ');
     const fmt=n=>n.toLocaleString('vi-VN',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
